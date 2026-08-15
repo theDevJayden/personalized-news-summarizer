@@ -1,0 +1,258 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 650px;
+                 background-color: #1e1e1e;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+             #loadingBar {
+                 position:absolute;
+                 top:0px;
+                 left:0px;
+                 width: 100%;
+                 height: 650px;
+                 background-color:rgba(200,200,200,0.8);
+                 -webkit-transition: all 0.5s ease;
+                 -moz-transition: all 0.5s ease;
+                 -ms-transition: all 0.5s ease;
+                 -o-transition: all 0.5s ease;
+                 transition: all 0.5s ease;
+                 opacity:1;
+             }
+
+             #bar {
+                 position:absolute;
+                 top:0px;
+                 left:0px;
+                 width:20px;
+                 height:20px;
+                 margin:auto auto auto auto;
+                 border-radius:11px;
+                 border:2px solid rgba(30,30,30,0.05);
+                 background: rgb(0, 173, 246); /* Old browsers */
+                 box-shadow: 2px 0px 4px rgba(0,0,0,0.4);
+             }
+
+             #border {
+                 position:absolute;
+                 top:10px;
+                 left:10px;
+                 width:500px;
+                 height:23px;
+                 margin:auto auto auto auto;
+                 box-shadow: 0px 0px 4px rgba(0,0,0,0.2);
+                 border-radius:10px;
+             }
+
+             #text {
+                 position:absolute;
+                 top:8px;
+                 left:530px;
+                 width:30px;
+                 height:50px;
+                 margin:auto auto auto auto;
+                 font-size:22px;
+                 color: #000000;
+             }
+
+             div.outerBorder {
+                 position:relative;
+                 top:400px;
+                 width:600px;
+                 height:44px;
+                 margin:auto auto auto auto;
+                 border:8px solid rgba(0,0,0,0.1);
+                 background: rgb(252,252,252); /* Old browsers */
+                 background: -moz-linear-gradient(top,  rgba(252,252,252,1) 0%, rgba(237,237,237,1) 100%); /* FF3.6+ */
+                 background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,rgba(252,252,252,1)), color-stop(100%,rgba(237,237,237,1))); /* Chrome,Safari4+ */
+                 background: -webkit-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* Chrome10+,Safari5.1+ */
+                 background: -o-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* Opera 11.10+ */
+                 background: -ms-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* IE10+ */
+                 background: linear-gradient(to bottom,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* W3C */
+                 filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fcfcfc', endColorstr='#ededed',GradientType=0 ); /* IE6-9 */
+                 border-radius:72px;
+                 box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+             }
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+            <div id="loadingBar">
+              <div class="outerBorder">
+                <div id="text">0%</div>
+                <div id="border">
+                  <div id="bar"></div>
+                </div>
+              </div>
+            </div>
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#97c2fc", "font": {"color": "white"}, "id": "Det Sup Stuart Blaik", "label": "Det Sup Stuart Blaik", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Norfolk", "label": "Norfolk", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Meta", "label": "Meta", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "US", "label": "US", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Artificial Intelligence", "label": "Artificial Intelligence", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "BBC", "label": "BBC", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Spokane", "label": "Spokane", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Conservatives", "label": "Conservatives", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Amazon", "label": "Amazon", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Sudan", "label": "Sudan", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Lauryn Hill", "label": "Lauryn Hill", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Wyclef", "label": "Wyclef", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Fugees", "label": "Fugees", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Hill", "label": "Hill", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Cambridge", "label": "Cambridge", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Jason Arday\u2019s", "label": "Jason Arday\u2019s", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Branwen Jeffreys", "label": "Branwen Jeffreys", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Ed Sheeran", "label": "Ed Sheeran", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "DVLA", "label": "DVLA", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Cortis", "label": "Cortis", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "UK", "label": "UK", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Tories", "label": "Tories", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Westminster City Council\u0027s", "label": "Westminster City Council\u0027s", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Wales", "label": "Wales", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Uefa", "label": "Uefa", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Infantino", "label": "Infantino", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Fifa", "label": "Fifa", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Gianni Infantino", "label": "Gianni Infantino", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "European", "label": "European", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Japan", "label": "Japan", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Kumamoto General Hospital", "label": "Kumamoto General Hospital", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "South Korea", "label": "South Korea", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Moon", "label": "Moon", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "SpaceX", "label": "SpaceX", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Seoul", "label": "Seoul", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Taiwan", "label": "Taiwan", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "William Lai", "label": "William Lai", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Chinese", "label": "Chinese", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "TikTok", "label": "TikTok", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Sydney Towle", "label": "Sydney Towle", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "BBC News", "label": "BBC News", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Spain", "label": "Spain", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Europe", "label": "Europe", "shape": "dot", "size": 18, "title": "Type: LOC"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Trump", "label": "Trump", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "John Simpson", "label": "John Simpson", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Andy Burnham\u0027s", "label": "Andy Burnham\u0027s", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Chelsea", "label": "Chelsea", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Blues", "label": "Blues", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Zeph Thomas", "label": "Zeph Thomas", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "BBC Sport", "label": "BBC Sport", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Montreal", "label": "Montreal", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Britain", "label": "Britain", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Cameron Norrie", "label": "Cameron Norrie", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Alex de Minaur", "label": "Alex de Minaur", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Jaissle", "label": "Jaissle", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Newcastle", "label": "Newcastle", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Matthias Jaissle", "label": "Matthias Jaissle", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Bruno Guimaraes\u0027", "label": "Bruno Guimaraes\u0027", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Arsenal", "label": "Arsenal", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Mariona Caldentey", "label": "Mariona Caldentey", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Washington", "label": "Washington", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Guinness", "label": "Guinness", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "English", "label": "English", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Russia", "label": "Russia", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Black Sea", "label": "Black Sea", "shape": "dot", "size": 18, "title": "Type: LOC"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Ukraine", "label": "Ukraine", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Iran", "label": "Iran", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Oman", "label": "Oman", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Hormuz", "label": "Hormuz", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Indian", "label": "Indian", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Tarun Tejpal", "label": "Tarun Tejpal", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "India", "label": "India", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Supreme Court", "label": "Supreme Court", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Iranian", "label": "Iranian", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Tehran", "label": "Tehran", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Australian", "label": "Australian", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Australia", "label": "Australia", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Rihanna", "label": "Rihanna", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "AP Rocky", "label": "AP Rocky", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Ugandan", "label": "Ugandan", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Air India\u0027s", "label": "Air India\u0027s", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Gebremariam", "label": "Gebremariam", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Scottish", "label": "Scottish", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Greece", "label": "Greece", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Sharif Ahmadzai", "label": "Sharif Ahmadzai", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Afghanistan", "label": "Afghanistan", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Nigerian", "label": "Nigerian", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Kyiv", "label": "Kyiv", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "AI", "label": "AI", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "German", "label": "German", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Ukrainian", "label": "Ukrainian", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Israel", "label": "Israel", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Lebanon", "label": "Lebanon", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Lebanese", "label": "Lebanese", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Israeli", "label": "Israeli", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Hasina", "label": "Hasina", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Bangladesh", "label": "Bangladesh", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Modi", "label": "Modi", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "UN", "label": "UN", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Volker T\u00fcrk", "label": "Volker T\u00fcrk", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Italy", "label": "Italy", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "South Africa", "label": "South Africa", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Zuma", "label": "Zuma", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Jacob Zuma", "label": "Jacob Zuma", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Afghan", "label": "Afghan", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "El-Sayed\u0027s", "label": "El-Sayed\u0027s", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Democratic Party", "label": "Democratic Party", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Michigan", "label": "Michigan", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Colombia", "label": "Colombia", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "FGM", "label": "FGM", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Pakistan", "label": "Pakistan", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Nepal", "label": "Nepal", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Philippines", "label": "Philippines", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "\u0027 - Indian", "label": "\u0027 - Indian", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "CJP", "label": "CJP", "shape": "dot", "size": 18, "title": "Type: ORG"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Kazakhstan", "label": "Kazakhstan", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Umit", "label": "Umit", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Amur", "label": "Amur", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Asia", "label": "Asia", "shape": "dot", "size": 18, "title": "Type: LOC"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "China", "label": "China", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Russian", "label": "Russian", "shape": "dot", "size": 18, "title": "Type: NORP"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Anastasiia", "label": "Anastasiia", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "safari", "label": "safari", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Kherson", "label": "Kherson", "shape": "dot", "size": 18, "title": "Type: PERSON"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "OpenAI", "label": "OpenAI", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Mexico", "label": "Mexico", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Argentina", "label": "Argentina", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Concacaf", "label": "Concacaf", "shape": "dot", "size": 18, "title": "Type: GPE"}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "who", "label": "who", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "killers", "label": "killers", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "investigation", "label": "investigation", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Blaik", "label": "Blaik", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "views", "label": "views", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "arrests", "label": "arrests", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "disorder", "label": "disorder", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "m", "label": "m", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "entry", "label": "entry", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "murder", "label": "murder", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "answers", "label": "answers", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "orders", "label": "orders", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "tourism", "label": "tourism", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Scientists", "label": "Scientists", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "viruses", "label": "viruses", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "that", "label": "that", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "code", "label": "code", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "buildings", "label": "buildings", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "They", "label": "They", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "homes", "label": "homes", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Argos", "label": "Argos", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "makeover", "label": "makeover", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "it", "label": "it", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "shoppers", "label": "shoppers", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "owners", "label": "owners", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "resignation", "label": "resignation", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "questions", "label": "questions", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "you", "label": "you", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "attention", "label": "attention", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "plea", "label": "plea", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "reactions", "label": "reactions", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "proposals", "label": "proposals", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "papers", "label": "papers", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "habitats", "label": "habitats", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "centuries", "label": "centuries", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "backing", "label": "backing", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "nothing", "label": "nothing", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "earthquake", "label": "earthquake", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "room", "label": "room", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "doctors", "label": "doctors", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "patient", "label": "patient", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "magnitude", "label": "magnitude", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Hospital", "label": "Hospital", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "agency", "label": "agency", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "images", "label": "images", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "orbiter", "label": "orbiter", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Lai", "label": "Lai", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "part", "label": "part", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "journey", "label": "journey", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "interests", "label": "interests", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "backlash", "label": "backlash", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "PM", "label": "PM", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Simpson", "label": "Simpson", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Who", "label": "Who", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "squad", "label": "squad", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Thomas", "label": "Thomas", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Sport", "label": "Sport", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Norrie", "label": "Norrie", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "point", "label": "point", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "he", "label": "he", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "fightback", "label": "fightback", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "I", "label": "I", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "captain", "label": "captain", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Caldentey", "label": "Caldentey", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "pressure", "label": "pressure", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "chances", "label": "chances", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "coast", "label": "coast", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ships", "label": "ships", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "surge", "label": "surge", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "accusations", "label": "accusations", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "five", "label": "five", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "minds", "label": "minds", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "album", "label": "album", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "CEO", "label": "CEO", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "turbulence", "label": "turbulence", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Ahmadzai", "label": "Ahmadzai", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "charges", "label": "charges", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "forces", "label": "forces", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "abductees", "label": "abductees", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "shortage", "label": "shortage", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "lives", "label": "lives", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "company", "label": "company", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "protests", "label": "protests", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "data", "label": "data", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "find", "label": "find", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ticket", "label": "ticket", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "they", "label": "they", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Africa", "label": "Africa", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "rules", "label": "rules", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "football", "label": "football", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "freedom", "label": "freedom", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "victory", "label": "victory", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "tremors", "label": "tremors", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "win", "label": "win", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "contest", "label": "contest", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "grandmother", "label": "grandmother", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "baby", "label": "baby", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "legend", "label": "legend", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "deaths", "label": "deaths", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "blow", "label": "blow", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "grave", "label": "grave", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "industry", "label": "industry", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "Women", "label": "Women", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "videos", "label": "videos", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "problems", "label": "problems", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "home", "label": "home", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "which", "label": "which", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "day", "label": "day", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "video", "label": "video", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "drone", "label": "drone", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "flood", "label": "flood", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "models", "label": "models", "shape": "dot", "size": 14}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ranks", "label": "ranks", "shape": "dot", "size": 14}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "who", "label": "lead", "title": "lead", "to": "killers"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "who", "label": "lead", "title": "lead", "to": "investigation"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Blaik", "label": "share", "title": "share", "to": "views"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "arrests", "label": "follow", "title": "follow", "to": "disorder"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Meta", "label": "fin", "title": "fin", "to": "m"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "entry", "label": "solve", "title": "solve", "to": "murder"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "investigation", "label": "bring", "title": "bring", "to": "answers"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "orders", "label": "ban", "title": "ban", "to": "tourism"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Scientists", "label": "make", "title": "make", "to": "viruses"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "that", "label": "have", "title": "have", "to": "code"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "that", "label": "burn", "title": "burn", "to": "buildings"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "They", "label": "claim", "title": "claim", "to": "homes"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Argos", "label": "get", "title": "get", "to": "makeover"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "it", "label": "attract", "title": "attract", "to": "shoppers"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "owners", "label": "turn", "title": "turn", "to": "it"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "resignation", "label": "pose", "title": "pose", "to": "questions"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "you", "label": "pay", "title": "pay", "to": "attention"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "plea", "label": "draw", "title": "draw", "to": "reactions"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "proposals", "label": "lead", "title": "lead", "to": "papers"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "habitats", "label": "take", "title": "take", "to": "centuries"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "backing", "label": "change", "title": "change", "to": "nothing"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "earthquake", "label": "shake", "title": "shake", "to": "room"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "doctors", "label": "shield", "title": "shield", "to": "patient"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "magnitude", "label": "shake", "title": "shake", "to": "Hospital"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "agency", "label": "share", "title": "share", "to": "images"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "orbiter", "label": "capture", "title": "capture", "to": "images"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Lai", "label": "take", "title": "take", "to": "part"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "who", "label": "share", "title": "share", "to": "journey"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "that", "label": "match", "title": "match", "to": "interests"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Spain", "label": "face", "title": "face", "to": "backlash"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "PM", "label": "punch", "title": "punch", "to": "Simpson"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Who", "label": "leave", "title": "leave", "to": "Chelsea"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Blues", "label": "cut", "title": "cut", "to": "squad"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Thomas", "label": "tell", "title": "tell", "to": "Sport"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Norrie", "label": "save", "title": "save", "to": "point"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Norrie", "label": "save", "title": "save", "to": "point"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "he", "label": "produce", "title": "produce", "to": "fightback"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "I", "label": "arrive", "title": "arrive", "to": "Jaissle"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "he", "label": "meet", "title": "meet", "to": "captain"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "backing", "label": "change", "title": "change", "to": "nothing"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Caldentey", "label": "embrace", "title": "embrace", "to": "pressure"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Arsenal", "label": "talk", "title": "talk", "to": "chances"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "habitats", "label": "take", "title": "take", "to": "centuries"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "that", "label": "burn", "title": "burn", "to": "buildings"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Guinness", "label": "find", "title": "find", "to": "coast"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "ships", "label": "mark", "title": "mark", "to": "surge"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "who", "label": "deny", "title": "deny", "to": "accusations"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "who", "label": "defy", "title": "defy", "to": "Tehran"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "five", "label": "change", "title": "change", "to": "minds"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "who", "label": "release", "title": "release", "to": "album"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "CEO", "label": "face", "title": "face", "to": "turbulence"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Ahmadzai", "label": "face", "title": "face", "to": "charges"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "forces", "label": "rescue", "title": "rescue", "to": "abductees"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "shortage", "label": "cost", "title": "cost", "to": "lives"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "AI", "label": "hack", "title": "hack", "to": "company"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Israel", "label": "strike", "title": "strike", "to": "Lebanon"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "protests", "label": "weaken", "title": "weaken", "to": "Modi"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "that", "label": "provide", "title": "provide", "to": "data"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "find", "label": "bin", "title": "bin", "to": "ticket"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "they", "label": "bin", "title": "bin", "to": "ticket"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Africa", "label": "plan", "title": "plan", "to": "rules"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "football", "label": "give", "title": "give", "to": "freedom"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "victory", "label": "send", "title": "send", "to": "tremors"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "win", "label": "set", "title": "set", "to": "contest"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "grandmother", "label": "subject", "title": "subject", "to": "baby"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "that", "label": "kill", "title": "kill", "to": "legend"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "deaths", "label": "deal", "title": "deal", "to": "blow"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "I", "label": "dig", "title": "dig", "to": "grave"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "AI", "label": "reshape", "title": "reshape", "to": "industry"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Women", "label": "tell", "title": "tell", "to": "BBC"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "BBC", "label": "analyse", "title": "analyse", "to": "videos"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "it", "label": "cause", "title": "cause", "to": "problems"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "that", "label": "hit", "title": "hit", "to": "home"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "which", "label": "bring", "title": "bring", "to": "day"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "video", "label": "show", "title": "show", "to": "drone"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "flood", "label": "reveal", "title": "reveal", "to": "models"}, {"arrows": "to", "color": "#00adb5", "font": {"color": "#00adb5", "size": 10}, "from": "Mexico", "label": "break", "title": "break", "to": "ranks"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "barnesHut": {
+            "avoidOverlap": 0,
+            "centralGravity": 0.3,
+            "damping": 0.09,
+            "gravitationalConstant": -3000,
+            "springConstant": 0.001,
+            "springLength": 150
+        },
+        "enabled": true,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+                      network.on("stabilizationProgress", function(params) {
+                          document.getElementById('loadingBar').removeAttribute("style");
+                          var maxWidth = 496;
+                          var minWidth = 20;
+                          var widthFactor = params.iterations/params.total;
+                          var width = Math.max(minWidth,maxWidth * widthFactor);
+                          document.getElementById('bar').style.width = width + 'px';
+                          document.getElementById('text').innerHTML = Math.round(widthFactor*100) + '%';
+                      });
+                      network.once("stabilizationIterationsDone", function() {
+                          document.getElementById('text').innerHTML = '100%';
+                          document.getElementById('bar').style.width = '496px';
+                          document.getElementById('loadingBar').style.opacity = 0;
+                          // really clean the dom element
+                          setTimeout(function () {document.getElementById('loadingBar').style.display = 'none';}, 500);
+                      });
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>
