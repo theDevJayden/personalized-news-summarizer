@@ -6,21 +6,24 @@ DB_PATH = BASE_DIR / "news_graph.db"
 
 DEFAULT_FEEDS = [
     ("BBC News", "http://feeds.bbci.co.uk/news/rss.xml"),
-    ("BBC World", "http://feeds.bbci.co.uk/news/world/rss.xml"),
     ("BBC Tech", "http://feeds.bbci.co.uk/news/technology/rss.xml"),
+    ("BBC World", "http://feeds.bbci.co.uk/news/world/rss.xml"),
 ]
 
 
-async def connect_db():
-    """Returns a direct active database connection with row_factory configured."""
+async def connect_db() -> aiosqlite.Connection:
+    """Creates a database connection with WAL mode and busy timeout configured."""
     db = await aiosqlite.connect(DB_PATH)
     db.row_factory = aiosqlite.Row
+    await db.execute("PRAGMA journal_mode=WAL;")
+    await db.execute("PRAGMA busy_timeout=5000;")
     return db
 
 
 async def init_db():
-    """Initializes schema and seeds default RSS feeds if the database is empty."""
-    async with await connect_db() as db:
+    """Initializes database schema and seeds default feeds if empty."""
+    db = await connect_db()
+    try:
         # 1. Feeds table
         await db.execute("""
             CREATE TABLE IF NOT EXISTS feeds (
@@ -76,19 +79,20 @@ async def init_db():
 
         if count == 0:
             for name, url in DEFAULT_FEEDS:
-                try:
-                    await db.execute(
-                        "INSERT OR IGNORE INTO feeds (name, url) VALUES (?, ?)",
-                        (name, url),
-                    )
-                except Exception as e:
-                    print(f"Error seeding feed {name}: {e}")
+                await db.execute(
+                    "INSERT OR IGNORE INTO feeds (name, url) VALUES (?, ?)",
+                    (name, url),
+                )
 
         await db.commit()
+    finally:
+        await db.close()
 
 
 async def get_db():
-    """FastAPI dependency yielding a database connection per request."""
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
+    """FastAPI dependency yielding a PRAGMA-configured database connection."""
+    db = await connect_db()
+    try:
         yield db
+    finally:
+        await db.close()
