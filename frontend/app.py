@@ -4,6 +4,24 @@ import pandas as pd
 from pyvis.network import Network
 import streamlit.components.v1 as components
 import os 
+import sys
+import threading
+import time
+import uvicorn 
+
+# 1. Add the project root folder to Python's search path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+# 2. Function to launch FastAPI in a background thread
+def start_backend():
+    uvicorn.run("backend.app.main:app", host="127.0.0.1", port=8000, log_level="error")
+
+# 3. Start FastAPI once when Streamlit launches
+if "BACKEND_STARTED" not in os.environ:
+    os.environ["BACKEND_STARTED"] = "true"
+    thread = threading.Thread(target=start_backend, daemon=True)
+    thread.start()
+    time.sleep(2)  # Give FastAPI 2 seconds to initialize
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000/api")
 
